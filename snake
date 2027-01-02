@@ -4,21 +4,32 @@ on:
   schedule:
     - cron: "0 0 * * *"
   workflow_dispatch:
-  push:
-    branches: [main]
 
 permissions:
   contents: write
 
 jobs:
-  snake:
+  generate:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+
+      - name: Fill in username
+        run: |
+          sed -i "s/YOUR_USERNAME/$GITHUB_REPOSITORY_OWNER/g" README.md
+          if ! git diff --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -am "Add username to README"
+            git push
+          fi
+
       - uses: Platane/snk/svg-only@v3
         with:
           github_user_name: ${{ github.repository_owner }}
           outputs: |
-            dist/snake.svg?color_snake=#fde047&color_dots=#1f1140,#3b1d70,#6d28d9,#a855f7,#d946ef
+            dist/snake.svg?color_snake=#a855f7&color_dots=#161b22,#3b0764,#6b21a8,#9333ea,#c084fc
+
       - uses: crazy-max/ghaction-github-pages@v4
         with:
           target_branch: output
